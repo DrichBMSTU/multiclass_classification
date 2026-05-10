@@ -57,22 +57,22 @@ Sprint_13_proj/
 
 | Модель | F1-macro (CV, train) |
 |--------|----------------------|
-| DummyClassifier (stratified) | ~0.20 |
-| LinearSVC | ~0.78 |
-| LogisticRegression (подобранные гиперпараметры) | >0.79 |
-| SVC, RBF-ядро (подобранные гиперпараметры) | **>0.80** |
+| DummyClassifier (stratified) | 0.215 |
+| LinearSVC | 0.791 |
+| LogisticRegression (подобранные гиперпараметры) | ~0.819 |
+| SVC, RBF-ядро (подобранные гиперпараметры) | **0.901** |
 
 **Лучшая модель: SVC с RBF-ядром**
 
-- F1-macro на кросс-валидации (обучающая выборка): **> 0.80** — порог 0.75 выполнен
-- F1-macro на тестовой выборке: **> 0.80** — порог 0.75 выполнен
+- F1-macro на кросс-валидации (обучающая выборка): **0.901** — порог 0.75 выполнен
+- F1-macro на тестовой выборке: **0.889** — порог 0.75 выполнен
 - Разрыв между метриками на обучении и тесте незначителен — переобучения нет
 
 ## Установка и запуск
 
 ```bash
-git clone https://github.com/<your-username>/Sprint_13_proj.git
-cd Sprint_13_proj
+git clone https://github.com/DrichBMSTU/multiclass_classification
+cd multiclass_classification
 
 python -m venv venv
 source venv/bin/activate        # Linux/macOS
@@ -95,13 +95,13 @@ predictions = model.predict(X)  # X: DataFrame с признаками поль�
 
 | Пакет | Версия |
 |-------|--------|
-| pandas | 2.3.3 |
-| numpy | 1.26.4 |
-| scikit-learn | 1.6.1 |
-| matplotlib | 3.10.0 |
-| seaborn | 0.13.2 |
-| phik | 0.12.5 |
-| scipy | 1.14.1 |
+| pandas | 1.3.4 |
+| numpy | 1.20.3 |
+| scikit-learn | 1.3.2 |
+| matplotlib | 3.4.3 |
+| seaborn | 0.11.2 |
+| phik | 0.11.2 |
+| scipy | 1.7.1 |
 | joblib | 1.5.3 |
 
 ## Лицензия
