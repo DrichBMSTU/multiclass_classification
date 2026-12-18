@@ -1,6 +1,6 @@
 # Predicting age groups from web activity
 
-[Revised notebook in English](Sprint_13_proj_review.ipynb) · [Russian original](Sprint_13_proj_review.ru.ipynb)
+[Revised notebook in English](Sprint_13_proj_review.ipynb) · [Original Russian notebook](Sprint_13_proj_review.ru.ipynb) · [Russian README](README.ru.md)
 
 Can a user's browsing patterns help distinguish five age groups? A support vector classifier with a radial basis function (RBF) kernel reached **0.8894 macro F1 on 1,166 held-out users**, above the project target of 0.75. Its macro precision was 0.8901 and macro recall was 0.8892.
 
@@ -58,3 +58,7 @@ python -m jupyter lab Sprint_13_proj_review.ipynb
 `best_model.joblib` includes preprocessing and the SVC. Pass it the user-level features without `age_category`. `preprocessor.joblib` stores preprocessing separately, and `model_metadata.joblib` records the features, scores and scikit-learn version (1.3.2).
 
 `build_feature_space.joblib` references `__main__.build_feature_space`. Run the function definition in the revised notebook before loading that file. The final cells write the artifacts and verify the reloaded model. Run them in a copy to preserve the supplied files, and load only trusted Joblib artifacts.
+
+## License
+
+MIT
