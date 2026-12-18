@@ -1,109 +1,60 @@
-# Предсказание возрастной категории пользователя по данным интернет-активности
+# Predicting age groups from web activity
 
-Задача многоклассовой классификации: предсказание возрастной категории пользователя на основе анонимизированных данных веб-активности.
+[Revised notebook in English](Sprint_13_proj_review.ipynb) · [Russian original](Sprint_13_proj_review.ru.ipynb)
 
-## Постановка задачи
+Can a user's browsing patterns help distinguish five age groups? A support vector classifier with a radial basis function (RBF) kernel reached **0.8894 macro F1 on 1,166 held-out users**, above the project target of 0.75. Its macro precision was 0.8901 and macro recall was 0.8892.
 
-По данным интернет-активности (лог посещений сайтов, активность взаимодействия с рекламой, глубина сёрфинга, тип основного устройства, использование облачных сервисов) необходимо классифицировать каждого пользователя в одну из пяти возрастных категорий:
+## From visits to users
 
-| Класс | Возраст |
-|-------|---------|
-| 0 | Младше 18 лет |
-| 1 | 18–25 лет |
-| 2 | 26–40 лет |
-| 3 | 41–55 лет |
-| 4 | 56+ лет |
+After deduplication, the dataset contains 5,826 users and 1,049,995 sessions. The function `build_feature_space` turns each user's visits into shares across 20 website categories and four times of day. It then joins ad activity, browsing depth, primary device and cloud usage to build 28 features per user.
 
-## Структура репозитория
+The target `age_category` has five values. Codes 0–4 correspond to under 18, 18–25, 26–40, 41–55 and 56+. The smallest class represents 8.82% of users, the largest 30.31%. Macro F1 gives each age group equal weight.
 
-```
-Sprint_13_proj/
-├── Sprint_13_proj.ipynb     # Основная тетрадка: EDA, предобработка, обучение, выводы
-├── requirements.txt         # Зависимости проекта
-├── best_model.joblib        # Сериализованный пайплайн лучшей модели (SVC, RBF-ядро)
-├── preprocessor.joblib      # Сериализованный пайплайн предобработки
-├── model_metadata.joblib    # Метаданные модели: метрики, список признаков, версия sklearn
-└── README.md
-```
+## Model comparison
 
-## Данные
+A stratified split kept 4,660 users for training and 1,166 for testing, with no user overlap. The table shows five-fold stratified cross-validation on the training users. Only the selected SVC was evaluated on the test set.
 
-На вход подаются шесть CSV-таблиц:
+| Model | Mean macro F1 ↑ | Standard deviation | Macro precision | Macro recall |
+| --- | ---: | ---: | ---: | ---: |
+| Stratified random baseline | 0.2150 | 0.0081 | 0.2151 | 0.2153 |
+| LinearSVC | 0.7915 | 0.0176 | 0.8177 | 0.7828 |
+| Logistic regression | 0.8185 | 0.0182 | 0.8260 | 0.8137 |
+| SVC with RBF kernel | **0.9018** | 0.0102 | **0.9076** | **0.8974** |
 
-| Файл | Описание |
-|------|----------|
-| `ds_s13_users.csv` | Целевая переменная — возрастная категория пользователя |
-| `ds_s13_visits.csv` | Лог сессий: дата, время суток, категория сайта |
-| `ads_activity.csv` | Категория CTR-активности пользователя с рекламой |
-| `surf_depth.csv` | Глубина сёрфинга по сайтам в рамках сессии |
-| `primary_device.csv` | Тип основного устройства для выхода в интернет |
-| `cloud_usage.csv` | Булев флаг использования облачных сервисов |
+Grouping device types and filtering features reduced logistic regression's validation macro F1 from 0.8185 to 0.8158. The final search kept the original features. The selected SVC uses `C=1` and `gamma="scale"`.
 
-Файлы данных ожидаются по пути `/datasets/<имя_файла>.csv` (платформа Яндекс Практикума) или в корне проекта (локальный запуск). Загрузка реализована через `try-except`.
+## Notebooks and review history
 
-## Методология
+| Version | English | Russian |
+| --- | --- | --- |
+| Revised submission with the feature-building function and replies to the reviewer | [Open](Sprint_13_proj_review.ipynb) | [Open](Sprint_13_proj_review.ru.ipynb) |
+| Initial submission with reviewer feedback | [Open](Sprint_13_proj.ipynb) | [Open](Sprint_13_proj.ru.ipynb) |
 
-1. **Подготовка среды** — импорт библиотек, фиксация `RANDOM_STATE`, загрузка данных
-2. **Исследовательский анализ данных** — анализ дубликатов и пропусков, распределение классов, матрица корреляций phi_k, паттерны поведения по возрастным группам
-3. **Предобработка** — стратифицированное разделение 80/20 (без пересечений пользователей между выборками), `Pipeline` + `ColumnTransformer` с `SimpleImputer`, `StandardScaler`, `OrdinalEncoder`, `OneHotEncoder`; все трансформации обучаются только на тренировочных данных
-4. **Базовые модели** — `DummyClassifier`, `LogisticRegression`, `LinearSVC` с оценкой через стратифицированную 5-фолдовую кросс-валидацию
-5. **Создание и отбор признаков** — анализ phi_k и взаимной информации, RFE на базе `LogisticRegression`, укрупнение категорий `primary_device`
-6. **Подбор гиперпараметров** — `GridSearchCV` для `LogisticRegression` (C, penalty, solver, class_weight) и `SVC` (kernel, C, gamma, degree, class_weight)
-7. **Сериализация артефактов** — сохранение пайплайна модели и препроцессора через `joblib`; проверка совпадения предсказаний до и после загрузки
+Both editions retain the review conversation. English figures use the counts and rounded values displayed in the original outputs. The Russian notebooks preserve the original figures. The source category values and feature names stay in Russian where the data and fitted pipeline require them.
 
-## Результаты
+## Run the revised notebook
 
-Основная метрика: **F1-macro** (макро-усреднение по всем 5 классам).
+The six input files are **not included**. To rerun the analysis, put them in the repository root or in `/datasets/`. The saved results can be read without those files.
 
-| Модель | F1-macro (CV, train) |
-|--------|----------------------|
-| DummyClassifier (stratified) | 0.215 |
-| LinearSVC | 0.791 |
-| LogisticRegression (подобранные гиперпараметры) | ~0.819 |
-| SVC, RBF-ядро (подобранные гиперпараметры) | **0.901** |
+| File | Contents |
+| --- | --- |
+| `ds_s13_users.csv` | User ID and age group |
+| `ds_s13_visits.csv` | Session ID, user ID, date, time of day and site category |
+| `ads_activity.csv` | Ad interaction frequency |
+| `surf_depth.csv` | Browsing depth per session |
+| `primary_device.csv` | Primary device type |
+| `cloud_usage.csv` | Cloud service use |
 
-**Лучшая модель: SVC с RBF-ядром**
-
-- F1-macro на кросс-валидации (обучающая выборка): **0.901** — порог 0.75 выполнен
-- F1-macro на тестовой выборке: **0.889** — порог 0.75 выполнен
-- Разрыв между метриками на обучении и тесте незначителен — переобучения нет
-
-## Установка и запуск
+The [original environment](requirements.txt) used Python 3.9. For a fresh Python 3.12 environment, use these versions to keep the same scikit-learn release. Run these commands from the repository root.
 
 ```bash
-git clone https://github.com/DrichBMSTU/multiclass_classification
-cd multiclass_classification
-
-python -m venv venv
-source venv/bin/activate        # Linux/macOS
-# venv\Scripts\activate         # Windows
-
-pip install -r requirements.txt
-jupyter notebook Sprint_13_proj.ipynb
+python -m pip install numpy==1.26.4 pandas==2.3.2 scipy==1.14.1 scikit-learn==1.3.2 joblib==1.5.3
+python -m pip install matplotlib==3.9.4 seaborn==0.13.2 phik==0.12.5 jupyterlab
+python -m jupyter lab Sprint_13_proj_review.ipynb
 ```
 
-## Использование сохранённой модели
+## Reusing the artifacts
 
-```python
-import joblib
+`best_model.joblib` includes preprocessing and the SVC. Pass it the user-level features without `age_category`. `preprocessor.joblib` stores preprocessing separately, and `model_metadata.joblib` records the features, scores and scikit-learn version (1.3.2).
 
-model = joblib.load('best_model.joblib')
-predictions = model.predict(X)  # X: DataFrame с признаками пользователей
-```
-
-## Зависимости
-
-| Пакет | Версия |
-|-------|--------|
-| pandas | 1.3.4 |
-| numpy | 1.20.3 |
-| scikit-learn | 1.3.2 |
-| matplotlib | 3.4.3 |
-| seaborn | 0.11.2 |
-| phik | 0.11.2 |
-| scipy | 1.7.1 |
-| joblib | 1.5.3 |
-
-## Лицензия
-
-MIT
+`build_feature_space.joblib` references `__main__.build_feature_space`. Run the function definition in the revised notebook before loading that file. The final cells write the artifacts and verify the reloaded model. Run them in a copy to preserve the supplied files, and load only trusted Joblib artifacts.
